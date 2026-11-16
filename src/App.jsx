@@ -59,25 +59,27 @@ export default function App() {
         </div>
       </header>
 
-      <section className="box clock" aria-label="Current time">
-        <time dateTime={now.toISOString()}>
-          {now.toLocaleTimeString()}
-        </time>
-        <span>{now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span>
-      </section>
+      <div className="toolbar">
+        <section className="box clock" aria-label="Current time">
+          <time dateTime={now.toISOString()}>
+            {now.toLocaleTimeString()}
+          </time>
+          <span>{now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span>
+        </section>
 
-      <form className="box search" onSubmit={openFirst} role="search">
-        <label htmlFor="q">search links (press / to focus)</label>
-        <input
-          id="q"
-          ref={searchRef}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="type to filter, enter to open"
-          autoComplete="off"
-        />
-      </form>
+        <form className="box search" onSubmit={openFirst} role="search">
+          <label htmlFor="q">search links (press / to focus)</label>
+          <input
+            id="q"
+            ref={searchRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="type to filter, enter to open"
+            autoComplete="off"
+          />
+        </form>
+      </div>
 
       <main>
         {filtered.length === 0 && (
