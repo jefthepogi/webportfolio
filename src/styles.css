@@ -1,0 +1,159 @@
+/* ==========================================================
+   🎨 THEME: change these variables and the whole site follows.
+   ========================================================== */
+:root {
+  --bg:        #2b1b3d;   /* page background */
+  --bg-dots:   #3d2a55;   /* tiled pattern color */
+  --box:       #d9f5e3;   /* panel background */
+  --box-alt:   #ffffff;   /* inputs / badges */
+  --ink:       #1a1022;   /* text + borders */
+  --link:      #0000ee;
+  --visited:   #551a8b;
+  --accent:    #ff4fa3;   /* headings bar, hover, counter */
+  --accent-ink:#ffffff;
+
+  --font-body: Verdana, Geneva, sans-serif;
+  --font-head: "Courier New", Courier, monospace;
+
+  --width:     720px;
+  --gap:       16px;
+  --border:    2px solid var(--ink);
+  --shadow:    4px 4px 0 var(--ink);
+  --radius:    0;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  background-color: var(--bg);
+  /* pure-CSS tiled background. Swap for url("/tile.png") if you like. */
+  background-image: radial-gradient(var(--bg-dots) 2px, transparent 2px);
+  background-size: 18px 18px;
+}
+
+a { color: var(--link); }
+a:visited { color: var(--visited); }
+a:hover { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 3px dashed var(--accent); outline-offset: 2px; }
+
+h1, h2 { font-family: var(--font-head); margin: 0; }
+
+/* ---------- layout ---------- */
+.page {
+  max-width: var(--width);
+  margin: 0 auto;
+  padding: var(--gap);
+  display: grid;
+  gap: var(--gap);
+}
+
+.box {
+  background: var(--box);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 16px;
+}
+
+/* ---------- header ---------- */
+.header { text-align: center; }
+.header h1 { font-size: 2rem; letter-spacing: -1px; }
+.tagline { margin: 4px 0 12px; font-style: italic; }
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+  white-space: pre;
+  background: var(--ink);
+  color: var(--accent);
+  font-family: var(--font-head);
+  padding: 2px 0;
+}
+.marquee span {
+  flex: none;
+  min-width: 100%;
+  animation: scroll 18s linear infinite;
+}
+@keyframes scroll { to { transform: translateX(-100%); } }
+
+/* ---------- clock + search ---------- */
+.clock {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-head);
+}
+.clock time { font-size: 1.6rem; font-weight: bold; }
+
+.search { display: grid; gap: 6px; }
+.search label { font-size: 0.8rem; }
+.search input {
+  font: inherit;
+  padding: 6px 8px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--box-alt);
+  color: var(--ink);
+}
+
+/* ---------- link groups ---------- */
+main { display: grid; gap: var(--gap); }
+
+.group h2 {
+  margin: -12px -16px 10px;      /* stretch to box edges */
+  padding: 4px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-bottom: var(--border);
+  font-size: 1rem;
+}
+
+.links {
+  list-style: square;
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 24px;
+}
+.note { margin-left: 6px; font-size: 0.8rem; opacity: 0.7; }
+.empty { text-align: center; }
+
+/* ---------- footer ---------- */
+.footer { text-align: center; font-size: 0.8rem; }
+.footer p { margin: 8px 0 0; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+/* 88x31-style badge */
+.badge {
+  display: inline-block;
+  min-width: 88px;
+  padding: 4px 8px;
+  background: var(--box-alt);
+  border: var(--border);
+  font: 11px var(--font-head);
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+.badge:visited { color: var(--ink); }
+
+.counter {
+  font-family: var(--font-head);
+  background: var(--ink);
+  color: var(--accent);
+  padding: 0 4px;
+}
+
+/* ---------- small screens + motion ---------- */
+@media (max-width: 480px) {
+  .header h1 { font-size: 1.5rem; }
+  .clock { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee span { animation: none; }
+}
