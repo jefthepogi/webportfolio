@@ -1,15 +1,18 @@
 /* ==========================================================
    🎨 THEME: change these variables and the whole site follows.
    ========================================================== */
+
+   @import url('https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap');
+
 :root {
-  --bg:        #2b1b3d;   /* page background */
-  --bg-dots:   #3d2a55;   /* tiled pattern color */
-  --box:       #d9f5e3;   /* panel background */
+  --bg:        #ffffff;   /* page background */
+  --bg-dots:   #cdc4db;   /* tiled pattern color */
+  --box:       #eeeff7;   /* panel background */
   --box-alt:   #ffffff;   /* inputs / badges */
   --ink:       #1a1022;   /* text + borders */
   --link:      #0000ee;
   --visited:   #551a8b;
-  --accent:    #ff4fa3;   /* headings bar, hover, counter */
+  --accent:    #e02e52;   /* headings bar, hover, counter */
   --accent-ink:#ffffff;
 
   --font-body: Verdana, Geneva, sans-serif;
@@ -20,8 +23,10 @@
   --pad-y: clamp(8px, 1.5vw, 14px);
   --pad-x: clamp(10px, 2.5vw, 18px);
   --border:    2px solid var(--ink);
-  --shadow:    4px 4px 0 var(--ink);
-  --radius:    0;
+  --shadow:    2px 3px 5px rgb(0 0 0 / 25%);
+  --radius:    12px;
+
+  --clock-size: clamp(12rem, 2vw, 2.5rem)
 }
 
 /* ---------- base ---------- */
@@ -33,22 +38,20 @@ body {
   font: clamp(14px, 0.9rem + 0.2vw, 17px) / 1.5 var(--font-body); 
   background-color: var(--bg);
   /* pure-CSS tiled background. Swap for url("/tile.png") if you like. */
-  background-image: radial-gradient(var(--bg-dots) 2px, transparent 2px);
+  background-image: radial-gradient(var(--bg-dots) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
 a { color: var(--link); }
 a:visited { color: var(--visited); }
 a:hover { background: var(--accent); color: var(--accent-ink); }
-:focus-visible { outline: 3px dashed var(--accent); outline-offset: 2px; }
-
-h1, h2 { font-family: var(--font-head); margin: 0; }
+:focus-visible { outline: 1px dashed var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- layout ---------- */
 .page {
   grid-template-columns: minmax(0, 1fr);
   width: min(100%, var(--width));      /* replaces max-width */
-  margin-inline: auto;
+  /* margin-inline: auto; */
   padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
            max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   display: grid;
@@ -60,13 +63,14 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
   border: var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: var(--pad-y) var(--pad-x); 
+  padding: var(--pad-y) var(--pad-x);
+  border: gray;
 }
 
 /* ---------- header ---------- */
 .header { text-align: ce; }
 .header h1 { font-size: 2rem; letter-spacing: -1px; }
-.tagline { margin: 4px 0 12px; font-style: italic; }
+.tagline { font-size: 1.4rem; margin: 4px 0 12px; font-family: "Nanum Pen Script", cursive; }
 
 .marquee {
   contain: inline-size;    /* add: its text no longer counts toward parent width */
@@ -85,14 +89,19 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 }
 @keyframes scroll { to { transform: translateX(-100%); } }
 
-/* ---------- Toolbar: clock + search ---------- */
-.clock {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-family: var(--font-head);
-}
-.clock time { font-size: 1.6rem; font-weight: bold; }
+
+/* ---------- Toolbar ---------- */
+/* 
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--gap);
+} */
+
+/* ---------- Decorations ---------- */
+
+
+/* ---------- Search ---------- */
 
 .search { display: grid; gap: 6px; }
 .search label { font-size: 0.8rem; }
@@ -104,11 +113,6 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
   border-radius: var(--radius);
   background: var(--box-alt);
   color: var(--ink);
-}
-.toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: var(--gap);
 }
 
 /* ---------- link groups ---------- */

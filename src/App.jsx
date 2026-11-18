@@ -1,17 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { site, groups, buttons } from "./config.js";
+import Clock from "./components/clock.jsx";
+import SplitString from "./components/SplitString.jsx";
 
-function useClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
+
 
 export default function App() {
-  const now = useClock();
   const [query, setQuery] = useState("");
   const searchRef = useRef(null);
 
@@ -51,35 +45,31 @@ export default function App() {
   return (
     <div className="page">
       <header className="box header">
-        <h1>{site.title}</h1>
-        <p className="tagline">{site.tagline}</p>
+        <SplitString text={site.title}></SplitString>
+        <p className="tagline" >{site.tagline}</p>
         <div className="marquee" aria-hidden="true">
           <span>{site.marquee}</span>
           <span>{site.marquee}</span>
         </div>
       </header>
 
-      <div className="toolbar">
-        <section className="box clock" aria-label="Current time">
-          <time dateTime={now.toISOString()}>
-            {now.toLocaleTimeString()}
-          </time>
-          <span>{now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span>
-        </section>
+      <section className="box">
+        <Clock></Clock>
+        {/* <span>{now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span> */}
+      </section>
 
-        <form className="box search" onSubmit={openFirst} role="search">
-          <label htmlFor="q">search links (press / to focus)</label>
-          <input
-            id="q"
-            ref={searchRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="type to filter, enter to open"
-            autoComplete="off"
-          />
-        </form>
-      </div>
+      <form className="box search" onSubmit={openFirst} role="search">
+        <label htmlFor="q">search links (press / to focus)</label>
+        <input
+          id="q"
+          ref={searchRef}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="type to filter, enter to open"
+          autoComplete="off"
+        />
+      </form>
 
       <main>
         {filtered.length === 0 && (

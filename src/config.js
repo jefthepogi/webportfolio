@@ -1,8 +1,8 @@
 // ✏️  All of your content lives here. Edit this file, then style it in styles.css.
 
 export const site = {
-  title: "~my little launcher~",
-  tagline: "every link i need, one click away",
+  title: "Hi, World",
+  tagline: "a digital homestead belonging from yours truly, Jef Russel Manongas",
   marquee: "welcome to my corner of the web!!  best viewed at any size, on any browser  ",
   lastUpdated: "2026-01-01",
   visitors: 1337,
@@ -10,26 +10,19 @@ export const site = {
 
 export const groups = [
   {
-    title: "daily",
+    title: "Commissions",
     links: [
-      { name: "Mail", url: "https://mail.example.com", note: "inbox" },
-      { name: "Calendar", url: "https://calendar.example.com", note: "schedule" },
-      { name: "Notes", url: "https://notes.example.com", note: "scratchpad" },
+      { name: "Art", url: "https://mail.example.com", note: "I'll illustrate for you" },
+      { name: "Code", url: "https://calendar.example.com", note: "I'll program for you" },
     ],
   },
   {
-    title: "internet",
+    title: "Socials",
     links: [
-      { name: "Neocities", url: "https://neocities.org", note: "home sweet home" },
-      { name: "Wikipedia", url: "https://wikipedia.org", note: "rabbit holes" },
-      { name: "Wayback Machine", url: "https://web.archive.org", note: "old web" },
-    ],
-  },
-  {
-    title: "projects",
-    links: [
-      { name: "GitHub", url: "https://github.com", note: "code" },
-      { name: "My Blog", url: "https://blog.example.com", note: "words" },
+      { name: "Youtube", url: "https://web.archive.org", note: "subcribe pls" },
+      { name: "Facebook", url: "https://web.archive.org", note: "granny's tinder" },
+      { name: "GitHub", url: "https://github.com", note: "see my past and ongoing software projects" },
+      { name: "LinkedIn", url: "https://blog.example.com", note: "professional larper" },
     ],
   },
 ];
