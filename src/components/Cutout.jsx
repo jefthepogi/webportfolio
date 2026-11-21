@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import "../styles/SplitString.css";
+import "../styles/cutout.css";
 
 const STYLE_COUNT = 5;
 

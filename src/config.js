@@ -1,13 +1,15 @@
 // ✏️  All of your content lives here. Edit this file, then style it in styles.css.
 
 export const site = {
-  title: "Hi, World",
-  tagline: "a digital homestead belonging from yours truly, Jef Russel Manongas",
-  marquee: "welcome to my corner of the web!!  best viewed at any size, on any browser  ",
+  name: "yeye",
+  title: "JEP",
+  tagline: "a digital homestead belonging from yours truly, ",
+  // marquee: "welcome to my corner of the web!!  best viewed at any size, on any browser  ",
   lastUpdated: "2026-01-01",
   visitors: 1337,
 };
 
+// TODO: Replace with fetch from the Cloudflare D1 database
 export const groups = [
   {
     title: "Commissions",
@@ -20,7 +22,7 @@ export const groups = [
     title: "Socials",
     links: [
       { name: "Youtube", url: "https://web.archive.org", note: "subcribe pls" },
-      { name: "Facebook", url: "https://web.archive.org", note: "granny's tinder" },
+      { name: "Facebook", url: "https://facebook.com", note: "granny's tinder" },
       { name: "GitHub", url: "https://github.com", note: "see my past and ongoing software projects" },
       { name: "LinkedIn", url: "https://blog.example.com", note: "professional larper" },
     ],

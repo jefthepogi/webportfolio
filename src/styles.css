@@ -2,12 +2,12 @@
    🎨 THEME: change these variables and the whole site follows.
    ========================================================== */
 
-   @import url('https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap');
+   @import url('https://fonts.googleapis.com/css2?family=Joan&display=swap');
 
 :root {
-  --bg:        #ffffff;   /* page background */
+  --bg:        #f7f7e4;   /* page background */
   --bg-dots:   #cdc4db;   /* tiled pattern color */
-  --box:       #eeeff7;   /* panel background */
+  --box:       burlywood;   /* panel background */
   --box-alt:   #ffffff;   /* inputs / badges */
   --ink:       #1a1022;   /* text + borders */
   --link:      #0000ee;
@@ -16,17 +16,17 @@
   --accent-ink:#ffffff;
 
   --font-body: Verdana, Geneva, sans-serif;
-  --font-head: "Courier New", Courier, monospace;
+  --font-head: "Joan", serif;
 
-  --width: 960px;                     
-  --gap:   clamp(10px, 2.5vw, 20px);      
+  --width: 960px;                   /* TODO: change to occupy full webpage responsively */  
+  --gap:   clamp(2px, 1vw, 10px);      
   --pad-y: clamp(8px, 1.5vw, 14px);
   --pad-x: clamp(10px, 2.5vw, 18px);
   --border:    2px solid var(--ink);
   --shadow:    2px 3px 5px rgb(0 0 0 / 25%);
   --radius:    12px;
 
-  --clock-size: clamp(12rem, 2vw, 2.5rem)
+  --marking: rgb(128, 128, 133);
 }
 
 /* ---------- base ---------- */
@@ -38,8 +38,8 @@ body {
   font: clamp(14px, 0.9rem + 0.2vw, 17px) / 1.5 var(--font-body); 
   background-color: var(--bg);
   /* pure-CSS tiled background. Swap for url("/tile.png") if you like. */
-  background-image: radial-gradient(var(--bg-dots) 1px, transparent 1px);
-  background-size: 18px 18px;
+  /* background-image: radial-gradient(var(--bg-dots) 1.3px, transparent 1px);
+  background-size: 18px 18px; */
 }
 
 a { color: var(--link); }
@@ -47,10 +47,18 @@ a:visited { color: var(--visited); }
 a:hover { background: var(--accent); color: var(--accent-ink); }
 :focus-visible { outline: 1px dashed var(--accent); outline-offset: 2px; border-radius: 4px; }
 
+main {
+  display: grid;
+  width: 100%;
+}
+
+
 /* ---------- layout ---------- */
 .page {
-  grid-template-columns: minmax(0, 1fr);
-  width: min(100%, var(--width));      /* replaces max-width */
+  /* grid-template-columns: minmax(0, 1fr); */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  /* width: min(100%, var(--width));  TODO: change to occupy full webpage responsively */
+  width: 100%;
   /* margin-inline: auto; */
   padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
            max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
@@ -65,15 +73,71 @@ a:hover { background: var(--accent); color: var(--accent-ink); }
   box-shadow: var(--shadow);
   padding: var(--pad-y) var(--pad-x);
   border: gray;
+  width: fit-content;
 }
 
-/* ---------- header ---------- */
+.contain-image {
+  position: relative;
+  display: inline-block; /* Shrinks container to fit the image */
+  width: 100%;
+  max-width: 500px;
+}
+.contain-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.contain-image > div {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  /* Scales proportionally with the image width */
+  width: 60%; 
+  aspect-ratio: 1 / 1; /* Forces height to always match width */
+}
+
+/* ---------- header and navigation ---------- */
 .header { text-align: ce; }
 .header h1 { font-size: 2rem; letter-spacing: -1px; }
-.tagline { font-size: 1.4rem; margin: 4px 0 12px; font-family: "Nanum Pen Script", cursive; }
 
+.nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-head);
+  font-size: clamp(1rem, 3vw, 3rem);
+}
+.nav ul li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.nav ul img {
+  width: clamp(32px, 5vw, 64px);
+  height: auto;
+  object-fit: cover;
+}
+.nav a {
+  text-decoration: none;
+  color: var(--ink);
+}
+.nav a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0 6px;
+  
+}
+
+
+/* .tagline { font-size: 1.4rem; margin: 4px 0 12px; font-family: "Nanum Pen Script", cursive; } */
+
+/*
 .marquee {
-  contain: inline-size;    /* add: its text no longer counts toward parent width */
+  contain: inline-size;    /* add: its text no longer counts toward parent width
   display: flex;
   overflow: hidden;
   white-space: pre;
@@ -88,7 +152,7 @@ a:hover { background: var(--accent); color: var(--accent-ink); }
   animation: scroll 18s linear infinite;
 }
 @keyframes scroll { to { transform: translateX(-100%); } }
-
+*/
 
 /* ---------- Toolbar ---------- */
 /* 
@@ -116,7 +180,7 @@ a:hover { background: var(--accent); color: var(--accent-ink); }
 }
 
 /* ---------- link groups ---------- */
-main {
+.links-body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--gap);
@@ -171,14 +235,24 @@ main {
 }
 
 /* ---------- small screens + motion ---------- */
-@media (max-width: 480px) {
+@media (max-width: 769px) {
   .header h1 { font-size: clamp(1.4rem, 5vw, 2.4rem); } 
-  .clock {
+  /* .clock {
     display: flex; 
     flex-wrap: wrap; 
     justify-content: space-between; 
     align-items: baseline; 
     gap: 4px 16px;
+  } */
+  .box {
+    display: flex;
+  }
+  .nav ul {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    justify-content: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {

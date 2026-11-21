@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "../styles/Clock.css"
+import "../styles/datetime.css"
 
 function getDateNow() {
   const [now, setNow] = useState(() => new Date());
@@ -10,7 +10,7 @@ function getDateNow() {
   return now;
 }
 
-export default function Clock() {
+export function Clock() {
     const now = getDateNow();
 
     const seconds = now.getSeconds();
@@ -45,4 +45,17 @@ export default function Clock() {
           </div>
         </div>
     );
+}
+
+export function Calendar() {
+  const now = getDateNow();
+
+  const month = now.toLocaleString('default', { month: 'long' }).slice(0, 3).toUpperCase(); // Get the shorthand of the month 
+
+  return (
+      <div className="calendar">
+        <span>{month}. {now.getDay()}</span>
+        <span>{now.getFullYear()}</span>
+      </div>
+  );
 }
