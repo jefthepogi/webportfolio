@@ -12,7 +12,8 @@
 :root {
   --bg:        #f7f7e4;   /* page background */
   --bg-dots:   #cdc4db;   /* tiled pattern color */
-  --box:       burlywood;   /* panel background */
+  --box:       rgb(214, 192, 162);   /* panel background */
+  --box-border:rgb(216, 192, 161);   /* panel background */
   --box-alt:   #ffffff;   /* inputs / badges */
   --ink:       #1a1022;   /* text + borders */
   --link:      #0000ee;
@@ -23,11 +24,10 @@
   --font-body: Verdana, Geneva, sans-serif;
   --font-head: "Joan", serif;
 
-  --header-width: 1fr
-  --gap:   clamp(2px, 1vw, 10px);      
+  --gap:   clamp(2px, 1vw, 12px); 
   --pad-y: clamp(8px, 1.5vw, 14px);
   --pad-x: clamp(10px, 2.5vw, 18px);
-  --border:    2px solid var(--ink);
+  --border:    2px solid var(--box-border);
   --shadow:    2px 3px 5px rgb(0 0 0 / 25%);
   --radius:    12px;
 
@@ -35,16 +35,17 @@
 }
 
 /* ---------- base ---------- */
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
+img { max-width: 100%; height: auto; display: block; }
 
 body {
   margin: 0;
   color: var(--ink);
-  font: clamp(14px, 0.9rem + 0.2vw, 17px) / 1.5 var(--font-body); 
+  font: 1rem/1.5 var(--font-body);
   background-color: var(--bg);
   /* pure-CSS tiled background. Swap for url("/tile.png") if you like. */
-  /* background-image: radial-gradient(var(--bg-dots) 1.3px, transparent 1px);
-  background-size: 18px 18px; */
+  background-image: radial-gradient(var(--bg-dots) 1.3px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 a { color: var(--link); }
@@ -60,15 +61,20 @@ main {
 
 /* ---------- layout ---------- */
 .page {
-  /* grid-template-columns: minmax(0, 1fr); */
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
-  width: 100%;
-  /* margin-inline: auto; */
-  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
-           max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   display: grid;
   gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "header" "main" "footer";
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;                /* dvh, not vh: handles mobile browser toolbars */
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+           max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left))
 }
+.page > header { grid-area: header; }
+.page > main   { grid-area: main; display: grid; gap: var(--gap); align-content: start; }
+.page > footer { grid-area: footer; }
 
 .box {
   background: var(--box);
@@ -76,19 +82,14 @@ main {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: var(--pad-y) var(--pad-x);
-  border: gray;
-}
-
-.fit
-{
-  width: fit-content;
 }
 
 .contain-image {
+  container-type: inline-size;        /* children can now use cqw */
   position: relative;
-  display: inline-block; /* Shrinks container to fit the image */
-  width: 100%;
-  max-width: 500px;
+  width: 100%;          /* fill the grid cell; the grid controls the size now */
+  max-width: 300px;     /* optional cap so they don't get huge on wide screens */
+  margin-inline: auto;  /* center within the cell if capped */
 }
 .contain-image img {
   width: 100%;
@@ -105,41 +106,49 @@ main {
 }
 
 /* ---------- header and navigation ---------- */
-header { text-align: ce; margin: .6rem;}
-/* header h1 { font-size: 2rem; letter-spacing: -1px; } */
+header { text-align: center }
+
+.widgets {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));  /* always 2 side by side */
+  gap: var(--gap);
+  align-items: center;
+  margin-top: 2rem;
+}
 
 .nav ul {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 10px;
   list-style: none;
   margin: 0;
   padding: 0;
-  font-family: var(--font-head);
-  font-size: clamp(1rem, 3vw, 3rem);
+  font: clamp(1rem, 3vw, 3rem) var(--font-head);
+  justify-content: center;
 }
-.nav ul li {
-  display: flex;
+.nav li {
+  display: flex;  
   align-items: center;
-  gap: 15px;
+  gap: .3rem;
 }
-.nav ul img {
-  width: clamp(32px, 5vw, 64px);
+.nav li img {
+  width: clamp(24px, 4vw, 48px);
   height: auto;
   object-fit: cover;
 }
 .nav a {
+  display: inline-flex; 
+  align-items: center; 
+  min-height: 44px;
   text-decoration: none;
   color: var(--ink);
 }
 .nav a[aria-current="page"] {
   background: var(--ink);
   color: var(--accent);
-  text-decoration: none;
-  padding: 0 6px;
-  
+  flex-grow: 1;
 }
-
 
 /* .tagline { font-size: 1.4rem; margin: 4px 0 12px; font-family: "Nanum Pen Script", cursive; } */
 
@@ -171,7 +180,9 @@ header { text-align: ce; margin: .6rem;}
 } */
 
 /* ---------- Decorations ---------- */
-
+.tilt {
+  transform: rotate(-5deg);
+}
 
 /* ---------- Search ---------- */
 
@@ -242,40 +253,25 @@ header { text-align: ce; margin: .6rem;}
   padding: 0 4px;
 }
 
-/* ---------- small screens + motion ---------- */
-@media (max-width: 769px) {
+/* TABLET/DESKTOP: sidebar + content, footer spans both */
+@media (min-width: 48em) {
+  /* base */
   .page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+    grid-template-areas: "header main" "footer footer";
+    grid-template-rows: 1fr auto;
   }
-  /* header h1 { font-size: clamp(1.4rem, 5vw, 2.4rem); }  */
-  /* .clock {
-    display: flex; 
-    flex-wrap: wrap; 
-    justify-content: space-between; 
-    align-items: baseline; 
-    gap: 4px 16px;
-  } */
-  .box {
-    display: flex;
-  }
-  .nav ul {
-    flex-direction: row;
-    /* flex-wrap: wrap; */
-    gap: .4rem;
-    justify-content: center;
-    font-size: clamp(.5rem, 1vw, 1rem);
-  }
-  .nav ul li {
-    flex-direction: row;
-    gap: 4px;
-  }
-  .nav ul li img {
-    width: 12px;
-  }
+  /* header */
+  .nav ul { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; }
+  .widgets { display: grid; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 48em) and (min-height: 700px) {
+  /* base */
+  .page > header { position: sticky; top: var(--gap); align-self: start; }
+}
+/* @media (prefers-reduced-motion: reduce) {
   .marquee span { animation: none; }
-}
+} */
 @media (pointer: coarse) {                     /* comfortable touch targets */
   .links li { min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; }
 }

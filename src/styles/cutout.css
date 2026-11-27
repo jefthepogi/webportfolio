@@ -2,8 +2,8 @@
 .ransom-heading {
   position: relative;
   font-family: "Poppins", sans-serif;
-  font-size: 2vmax;
-  letter-spacing: -0.3rem;
+  font-size: clamp(1.75rem, 1rem + 4vw, 3.5rem);   /* readable on a phone, capped on a desktop */
+  letter-spacing: .3em;                          /* scales with the font; was a fixed -0.3rem */
   z-index: 1;
   /* text-align: center; */
   margin-top: -.8rem;
@@ -20,7 +20,7 @@
     /* Controls the gap between LETTERS inside each word */
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.2em;
 }
 
 .ransom-heading .word:last-child {
@@ -39,7 +39,7 @@
 .ransom-heading .char::before {
   content: "";
   position: absolute;
-  top: -0.2em;
+  top: -.1em;
   left: -0.2em;
   width: 100%;
   height: 100%;

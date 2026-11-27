@@ -29,19 +29,17 @@ export default function App() {
             ))}
           </ul>
         </nav>
-        <div style={{display: "flex", flexDirection: "row", marginTop: "2rem"}}>
-          <div className="contain-image" style={{transform: " rotateZ(-8deg)"}}>
-            <img src="/assets/pocketwatch.png"/>
-            <Clock></Clock>
+        <div className="widgets">
+          <div className="contain-image tilt">
+            <img src="/assets/pocketwatch.png" alt="" width="326" height="397" />
+            <Clock />
           </div>
           <div className="contain-image">
-            <img src="/assets/calendar.webp"/>
-            <Calendar></Calendar>
+            <img src="/assets/calendar.webp" alt="" width="128" height="128" />
+            <Calendar />
           </div>
         </div>
       </header>
-
-
 
       <main>
         <Router routes={routes} fallback={NotFound} />

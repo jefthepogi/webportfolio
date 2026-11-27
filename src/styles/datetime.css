@@ -82,17 +82,9 @@
   }
   
   .inner-clock-face::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: .3vw;
-    height: .3vw;
-    border-radius: 18px;
-    margin-left: -.1vw;
-    margin-top: -.1vw;
-    background: #4d4b63;
-    z-index: 11;
+    width: 3cqw; height: 3cqw;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
   }
   
   .hand {
@@ -128,19 +120,19 @@
  .calendar {
     display: flex;
     flex-direction: column;
-    top: 45%; /* align with bakground img */
-    font-family: "Love Ya Like A Sister", cursive;;
+    top: 60%; /* align to center vertically */
+    font-family: "Love Ya Like A Sister", cursive;
   }
   .calendar > span {
     text-align: center;
-    line-height: 110%;
+    line-height: 120%;
+    font-size: 16cqw; 
+  }
+  .calendar > span {
+    text-align: center;
+    line-height: 120%;
+    font-size: 16cqw; 
   }
   .calendar > span:nth-child(1) {
-    font-weight: 800;
-    font-size: 2.2vmax;
-  }
-  .calendar > span:nth-child(2) {
-    color: var(--accent);
-    font-weight: 800;
-    font-size: 2.2vmax;
+    font-size: 10cqw;
   }

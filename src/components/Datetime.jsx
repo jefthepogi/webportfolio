@@ -50,11 +50,12 @@ export function Clock() {
 export function Calendar() {
   const now = getDateNow();
 
-  const month = now.toLocaleString('default', { month: 'long' }).slice(0, 3).toUpperCase(); // Get the shorthand of the month 
+  const month = now.toLocaleString('default', { month: 'long' }).slice(0, 3).toUpperCase(); // Get the shorthand of the month
+  const day = now.toLocaleString('default', { weekday: 'long' }).slice(0, 3).toLowerCase(); // Get day (e.g., thu)
 
   return (
       <div className="calendar">
-        <span>{month}. {now.getDay()}</span> {/* fix */}
+        <span>{month}. {now.getDate()}, {day}</span> {/* fix */}
         <span>{now.getFullYear()}</span>
       </div>
   );
