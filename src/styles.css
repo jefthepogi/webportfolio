@@ -3,6 +3,11 @@
    ========================================================== */
 
    @import url('https://fonts.googleapis.com/css2?family=Joan&display=swap');
+   @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+   @import url("https://fonts.googleapis.com/css2?family=Pacifico&display=swap");
+   @import url("https://fonts.cdnfonts.com/css/proclamate");
+   @import url("https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Satisfy&display=swap");
+
 
 :root {
   --bg:        #f7f7e4;   /* page background */
@@ -18,7 +23,7 @@
   --font-body: Verdana, Geneva, sans-serif;
   --font-head: "Joan", serif;
 
-  --width: 960px;                   /* TODO: change to occupy full webpage responsively */  
+  --header-width: 1fr
   --gap:   clamp(2px, 1vw, 10px);      
   --pad-y: clamp(8px, 1.5vw, 14px);
   --pad-x: clamp(10px, 2.5vw, 18px);
@@ -56,8 +61,7 @@ main {
 /* ---------- layout ---------- */
 .page {
   /* grid-template-columns: minmax(0, 1fr); */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  /* width: min(100%, var(--width));  TODO: change to occupy full webpage responsively */
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
   width: 100%;
   /* margin-inline: auto; */
   padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
@@ -73,6 +77,10 @@ main {
   box-shadow: var(--shadow);
   padding: var(--pad-y) var(--pad-x);
   border: gray;
+}
+
+.fit
+{
   width: fit-content;
 }
 
@@ -97,8 +105,8 @@ main {
 }
 
 /* ---------- header and navigation ---------- */
-.header { text-align: ce; }
-.header h1 { font-size: 2rem; letter-spacing: -1px; }
+header { text-align: ce; margin: .6rem;}
+/* header h1 { font-size: 2rem; letter-spacing: -1px; } */
 
 .nav ul {
   display: flex;
@@ -209,8 +217,8 @@ main {
 .empty { grid-column: 1 / -1; }
 
 /* ---------- footer ---------- */
-.footer { text-align: center; font-size: 0.8rem; }
-.footer p { margin: 8px 0 0; }
+.main-footer { text-align: center; font-size: 0.8rem; }
+.main-footer p { margin: 8px 0 0; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 
 /* 88x31-style badge */
@@ -236,7 +244,10 @@ main {
 
 /* ---------- small screens + motion ---------- */
 @media (max-width: 769px) {
-  .header h1 { font-size: clamp(1.4rem, 5vw, 2.4rem); } 
+  .page {
+    grid-template-columns: 1fr;
+  }
+  /* header h1 { font-size: clamp(1.4rem, 5vw, 2.4rem); }  */
   /* .clock {
     display: flex; 
     flex-wrap: wrap; 
@@ -248,11 +259,18 @@ main {
     display: flex;
   }
   .nav ul {
-    display: flex;
     flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px 16px;
+    /* flex-wrap: wrap; */
+    gap: .4rem;
     justify-content: center;
+    font-size: clamp(.5rem, 1vw, 1rem);
+  }
+  .nav ul li {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .nav ul li img {
+    width: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

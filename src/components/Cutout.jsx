@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import "../styles/cutout.css";
 
-const STYLE_COUNT = 5;
+const STYLE_COUNT = 4;
 
 export default function SplitString({ text }) {
   const words = useMemo(() => {

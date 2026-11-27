@@ -54,7 +54,7 @@ export function Calendar() {
 
   return (
       <div className="calendar">
-        <span>{month}. {now.getDay()}</span>
+        <span>{month}. {now.getDay()}</span> {/* fix */}
         <span>{now.getFullYear()}</span>
       </div>
   );

@@ -2,20 +2,13 @@
     --deck-color: rgb(143, 82, 90);
 }
 
-/* TODO: Fix grid layouting issues; child elements are not being divided evenly */
+/* Where the collections reside */
 .library {
     display: grid;
-    /* width: 100%; */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-/* Where the collections reside */
-.bookshelf {
-    height: 100%;
-    background-color: burlywood;
 
-}
 
 
 .book {

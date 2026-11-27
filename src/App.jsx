@@ -13,7 +13,7 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="box header" style={{width: "20vw"}}>
+      <header className="box">
         <SplitString text={site.title}></SplitString>
         {/* <p className="tagline" >{site.tagline}</p> */}
         {/* <div className="marquee" aria-hidden="true">
@@ -47,7 +47,7 @@ export default function App() {
         <Router routes={routes} fallback={NotFound} />
       </main>
 
-      <footer className="box footer">
+      <footer className="box main-footer">
         <div className="buttons">
           {buttons.map((b) => (
             <a className="badge" href={b.url} key={b.label}>{b.label}</a>
