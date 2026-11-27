@@ -1,12 +1,18 @@
 {
-    "name": "webportfolio",
-    "main": "worker/index.js",
-    "compatibility_date": "2026-11-20",
-    "assets": {
-      "not_found_handling": "single-page-application",
-      "run_worker_first": ["/api/*"]
-    },
-    "d1_databases": [
-      { "binding": "DB", "database_name": "launcher-db", "database_id": "<from wrangler d1 create>" }
-    ]
-  }
+	"name": "webportfolio",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-11-20",
+	"assets": {
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "webportfolio_db",
+			"database_name": "webportfolio-db",
+			"database_id": "43c547b1-f358-4e83-ae2c-962085e7419c"
+		}
+	]
+}
