@@ -1,0 +1,37 @@
+/* Admin panel. Inherits your theme variables from styles.css. */
+.admin { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: flex-start; }
+.admin-nav { flex: 1 1 160px; }
+.admin > section, .admin > form { flex: 4 1 340px; min-width: 0; }
+.admin-nav ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.admin-nav a[aria-current="page"] { background: var(--ink); color: var(--accent-ink); text-decoration: none; padding: 0 6px; }
+
+.admin button, .admin-login button {
+  font: inherit; cursor: pointer; padding: 2px 10px;
+  background: var(--box-alt); color: var(--ink);
+  border: var(--border); border-radius: var(--radius);
+}
+.admin button:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.admin button:disabled { opacity: .4; cursor: default; }
+
+.admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.admin-scroll { overflow-x: auto; }
+.admin-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.admin-table th, .admin-table td { text-align: left; padding: 4px 8px; border-bottom: var(--border); vertical-align: middle; }
+.admin-cell { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-row-actions { white-space: nowrap; text-align: right; }
+.is-draft { opacity: .55; }
+
+.admin-form, .admin-login { display: grid; gap: 10px; max-width: 640px; }
+.admin-field { display: grid; gap: 2px; }
+.admin-field.is-check { grid-template-columns: auto 1fr; align-items: center; justify-content: start; gap: 8px; }
+.admin-field.is-check small { grid-column: 1 / -1; }
+.admin-field input[type="text"], .admin-field input[type="number"], .admin-field select, .admin-field textarea,
+.admin-login input {
+  font: inherit; padding: 6px 8px; width: 100%;
+  border: var(--border); border-radius: var(--radius); background: var(--box-alt); color: var(--ink);
+}
+.admin-field small { opacity: .7; }
+.admin-image { display: grid; gap: 6px; }
+.admin-image img { max-width: 120px; max-height: 120px; object-fit: cover; border: var(--border); }
+.admin-actions { display: flex; gap: 8px; }
+.admin-error { color: #b00020; font-weight: bold; margin: 0; }

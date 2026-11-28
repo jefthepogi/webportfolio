@@ -10,7 +10,7 @@
 	},
 	"d1_databases": [
 		{
-			"binding": "webportfolio_db",
+			"binding": "DB",
 			"database_name": "webportfolio-db",
 			"database_id": "fb026515-6198-4891-bd9b-f18127b2d274"
 		}

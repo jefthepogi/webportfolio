@@ -22,7 +22,7 @@ export default function App() {
         </div> */}
         <nav className="nav" aria-label="Main">
           <ul>
-            {routes.filter((r) => r.nav).splice(1).map((r) => ( // .splice(1) removes route home, since its not necessary
+            {routes.filter((r) => r.nav).map((r) => (
               <li key={r.path}>
                 <img src={r.icon}/><NavLink to={r.path}>{r.label}</NavLink>
               </li>
@@ -31,11 +31,11 @@ export default function App() {
         </nav>
         <div className="widgets">
           <div className="contain-image tilt">
-            <img src="/assets/pocketwatch.png" alt="" width="326" height="397" />
+            <img src="/assets/pocketwatch.png" alt="" width="326px" height="397px" />
             <Clock />
           </div>
           <div className="contain-image">
-            <img src="/assets/calendar.webp" alt="" width="128" height="128" />
+            <img src="/assets/calendar.webp" alt="" width="128px" height="128px" />
             <Calendar />
           </div>
         </div>

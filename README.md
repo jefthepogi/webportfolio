@@ -1,6 +1,5 @@
-# neo-launcher
-
-A tiny React + Vite launcher page with a Neocities-style look.
+# Welcome to my Personal Web Portfolio
+A tiny React + Vite launcher page with a Neocities-style scrapbooky look.
 
 ```bash
 npm install

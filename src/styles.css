@@ -88,7 +88,7 @@ main {
   container-type: inline-size;        /* children can now use cqw */
   position: relative;
   width: 100%;          /* fill the grid cell; the grid controls the size now */
-  max-width: 300px;     /* optional cap so they don't get huge on wide screens */
+  max-width: 200px;     /* optional cap so they don't get huge on wide screens */
   margin-inline: auto;  /* center within the cell if capped */
 }
 .contain-image img {
@@ -257,7 +257,7 @@ header { text-align: center }
 @media (min-width: 48em) {
   /* base */
   .page {
-    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+    grid-template-columns: minmax(220px, 0.5fr) minmax(0, 2fr);
     grid-template-areas: "header main" "footer footer";
     grid-template-rows: 1fr auto;
   }
