@@ -7,6 +7,10 @@ import SplitString from "./components/Cutout.jsx";
 import { routes } from "./routes.js";
 import NotFound from "./pages/NotFound.jsx";
 
+import { useApi } from "./lib/useApi.js";
+const { data } = useApi("/api/site");
+const s = { ...site, lastUpdated: site.lastUpdated, ...(data?.settings ?? {}) };
+const badgeList = data?.badges ?? buttons;
 
 
 export default function App() {
@@ -14,7 +18,7 @@ export default function App() {
   return (
     <div className="page">
       <header className="box">
-        <SplitString text={site.title}></SplitString>
+        <SplitString text={s.title}></SplitString>
         {/* <p className="tagline" >{site.tagline}</p> */}
         {/* <div className="marquee" aria-hidden="true">
           <span>{site.marquee}</span>
@@ -47,13 +51,13 @@ export default function App() {
 
       <footer className="box main-footer">
         <div className="buttons">
-          {buttons.map((b) => (
+          {badgeList.map((b) => (
             <a className="badge" href={b.url} key={b.label}>{b.label}</a>
           ))}
         </div>
         <p>
-          you are visitor #<span className="counter">{String(site.visitors).padStart(6, "0")}</span>
-          {" "}| last updated {site.lastUpdated}
+          you are visitor #<span className="counter">{String(s.visitors).padStart(6, "0")}</span>
+          {" "}| last updated {s.lastUpdated}
         </p>
       </footer>
     </div>
