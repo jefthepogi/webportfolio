@@ -5,7 +5,7 @@ CREATE TABLE links (
   id INTEGER PRIMARY KEY,
   group_id INTEGER NOT NULL REFERENCES groups(id),
   name TEXT NOT NULL, url TEXT NOT NULL,
-  note TEXT, hotkey TEXT,
+  note TEXT,
   image_url TEXT,            -- points at an uploaded image, see below
   sort INTEGER DEFAULT 0  
 );
