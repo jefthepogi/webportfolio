@@ -1,5 +1,5 @@
 import { useApi } from "../lib/useApi.js";
-import "../styles/content.css";
+import "../styles/contents.css";
 
 export default function Works() {
   const { data, loading, error } = useApi("/api/works");

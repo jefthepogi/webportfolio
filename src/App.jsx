@@ -8,12 +8,13 @@ import { routes } from "./routes.js";
 import NotFound from "./pages/NotFound.jsx";
 
 import { useApi } from "./lib/useApi.js";
-const { data } = useApi("/api/site");
-const s = { ...site, lastUpdated: site.lastUpdated, ...(data?.settings ?? {}) };
-const badgeList = data?.badges ?? buttons;
 
 
 export default function App() {
+
+  const { data } = useApi("/api/site");
+  const s = { ...site, lastUpdated: site.lastUpdated, ...(data?.settings ?? {}) };
+  const badgeList = data?.badges ?? buttons;  
 
   return (
     <div className="page">
