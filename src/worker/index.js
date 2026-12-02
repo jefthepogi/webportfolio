@@ -52,8 +52,21 @@ async function publicApi(request, env, [name, arg]) {
   }
 
   const r = resources[name];
-  if (r?.public && !arg) return json(await crud.list(env, r, { onlyPublished: true }), 200, PUBLIC_CACHE);
-  return json({ error: "not found" }, 404);
+  if (!r?.public) return json({ error: "not found" }, 404);
+
+  if (arg) { // GET /api/books/12
+    const id = r.pk === "id" ? Number(arg) : arg;
+    const row = r.pk === "id" && !Number.isInteger(id) ? null : await crud.get(env, r, id);
+    return row && row.published !== 0 ? json(row, 200, PUBLIC_CACHE) : json({ error: "not found" }, 404);
+  }
+
+  // GET /api/books?status=reading&limit=20&offset=0
+  const sp = new URL(request.url).searchParams;
+  const { out: filters, bad } = crud.parseFilters(r, sp);
+  if (bad) return json({ error: `invalid value for ${bad}` }, 400);
+  const limit = Math.min(Math.max(parseInt(sp.get("limit"), 10) || 100, 1), 200);
+  const offset = Math.max(parseInt(sp.get("offset"), 10) || 0, 0);
+  return json(await crud.list(env, r, { onlyPublished: true, filters, limit, offset }), 200, PUBLIC_CACHE);
 }
 
 /* ---------------- admin ---------------- */
@@ -96,15 +109,40 @@ async function admin(request, env, [name, arg]) {
 /* ---------------- optional image uploads (needs an R2 binding named MEDIA) ---------------- */
 async function upload(request, env) {
   if (!env.MEDIA) return json({ error: "Uploads are not configured (no R2 binding)" }, 501);
+  
   const type = (request.headers.get("Content-Type") || "").split(";")[0];
   const ext = IMAGE_TYPES[type];
   if (!ext) return json({ error: "PNG, JPEG, WebP or GIF only" }, 415);
+
   if (Number(request.headers.get("Content-Length") || 0) > MAX_UPLOAD) return json({ error: "Max 5 MB" }, 413);
   const buf = await request.arrayBuffer();
+
   if (!buf.byteLength || buf.byteLength > MAX_UPLOAD) return json({ error: "Max 5 MB" }, 413);
   const key = `${crypto.randomUUID()}.${ext}`;
+
+  if (env.IMAGEKIT_PRIVATE_KEY) return uploadToImageKit(env, buf, type, key);
+
   await env.MEDIA.put(key, buf, { httpMetadata: { contentType: type } });
   return json({ url: `/media/${key}` }, 201);
+}
+
+// Server-side ImageKit upload: the private key never leaves the Worker.
+async function uploadToImageKit(env, buf, type, name) {
+  const form = new FormData();
+  form.append("file", new Blob([buf], { type }), name);
+  form.append("fileName", name);
+  form.append("folder", env.IMAGEKIT_FOLDER || "/webportfolio");
+  const res = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+    method: "POST",
+    headers: { Authorization: `Basic ${btoa(`${env.IMAGEKIT_PRIVATE_KEY}:`)}` },
+    body: form,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.url) {
+    console.error("ImageKit upload failed", res.status, data.message);
+    return json({ error: "The image host rejected the upload" }, 502);
+  }
+  return json({ url: data.url }, 201);
 }
 
 async function serveMedia(env, key) {

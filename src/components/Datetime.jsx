@@ -50,7 +50,7 @@ export function Clock() {
 export function Calendar() {
   const now = getDateNow();
 
-  const month = now.toLocaleString('default', { month: 'long' }).slice(0, 3).toUpperCase(); // Get the shorthand of the month
+  const month = now.toLocaleString('default', { month: 'long' }).slice(0, 3); // Get the shorthand of the month
   const day = now.toLocaleString('default', { weekday: 'long' }).slice(0, 3).toLowerCase(); // Get day (e.g., thu)
 
   return (

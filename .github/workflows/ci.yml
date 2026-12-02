@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]          # change to main if that is your default branch
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # needed to compare migrations against the base branch
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Fails if package.json and package-lock.json disagree, and verifies package integrity hashes.
+      - name: Install (lockfile-exact)
+        run: npm ci
+
+      - name: Static checks + clean-database check
+        run: node scripts/verify.mjs --db ${{ github.event_name == 'pull_request' && format('--base=origin/{0}', github.base_ref) || '' }}
+
+      - name: Build
+        run: npm run build
+
+      - name: Build output + Worker smoke test
+        run: npm run verify:built
+
+      # Validates wrangler config and the bundle exactly as a real deploy would, without uploading.
+      - name: Deploy dry run
+        run: npx wrangler deploy --dry-run
+
+      # Advisory only: new advisories appear without any change in your code.
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true

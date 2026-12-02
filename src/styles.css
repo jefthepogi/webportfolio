@@ -10,9 +10,9 @@
 
 
 :root {
-  --bg:        #f7f7e4;   /* page background */
+  --bg:        #f2f5e2;   /* page background: beige */ 
   --bg-dots:   #cdc4db;   /* tiled pattern color */
-  --box:       rgb(214, 192, 162);   /* panel background */
+  --box:       #E3DEA4;  /* panel background: golden custard */
   --box-border:rgb(216, 192, 161);   /* panel background */
   --box-alt:   #ffffff;   /* inputs / badges */
   --ink:       #1a1022;   /* text + borders */
