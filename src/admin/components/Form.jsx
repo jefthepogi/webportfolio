@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 
 // Builds a form from the field definitions in worker/resources.js.
 export default function Form({ resource, row, lookups, uploads, onSaved, onCancel }) {
@@ -14,6 +14,12 @@ export default function Form({ resource, row, lookups, uploads, onSaved, onCance
 
   const set = (name, v) => setValues((s) => ({ ...s, [name]: v }));
 
+   // Files uploaded during this editing session. When the form closes (saved or cancelled) the Worker is
+  // asked to delete any that no saved record uses, so abandoned uploads never pile up on ImageKit.
+  const session = useRef(new Set());
+  const cleanup = () => Promise.all([...session.current].map((u) =>
+    api(`/upload?url=${encodeURIComponent(u)}`, { method: "DELETE" }).catch(() => {})));
+
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErrors({}); setMessage("");
@@ -22,20 +28,13 @@ export default function Form({ resource, row, lookups, uploads, onSaved, onCance
     try {
       const path = editing ? `/${resource.key}/${row[resource.pk]}` : `/${resource.key}`;
       await api(path, { method: editing ? "PUT" : "POST", body: payload });
+      await cleanup();
       onSaved();
     } catch (err) {
       setErrors(err.details || {});
       setMessage(err.message);
       setBusy(false);
     }
-  };
-
-  const upload = async (name, file) => {
-    if (!file) return;
-    try {
-      const { url } = await api("/upload", { method: "POST", raw: file, headers: { "Content-Type": file.type } });
-      set(name, url);
-    } catch (err) { setErrors((s) => ({ ...s, [name]: err.message })); }
   };
 
   const input = (f) => {
@@ -52,11 +51,8 @@ export default function Form({ resource, row, lookups, uploads, onSaved, onCance
         </select>
       );
       case "image": return (
-        <div className="admin-image">
-          <input id={id} type="text" value={v} placeholder="https://… or upload" onChange={(e) => set(f.name, e.target.value)} />
-          {uploads && <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => upload(f.name, e.target.files[0])} />}
-          {v && <img src={v} alt="" />}
-        </div>
+        <ImageField id={id} label={f.label} value={v} uploads={uploads}
+          onChange={(url) => set(f.name, url)} onUploaded={(url) => session.current.add(url)} />
       );
       case "number": return <input id={id} type="number" value={v} onChange={(e) => set(f.name, e.target.value)} />;
       default: return <input id={id} type="text" value={v} maxLength={f.max} placeholder={f.type === "date" ? "YYYY-MM-DD" : undefined}
@@ -78,7 +74,7 @@ export default function Form({ resource, row, lookups, uploads, onSaved, onCance
       {message && <p className="admin-error" role="alert">{message}</p>}
       <div className="admin-actions">
         <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-        <button type="button" onClick={onCancel}>Cancel</button>
+        <button type="button" onClick={async () => { await cleanup(); onCancel(); }}>Cancel</button>
       </div>
     </form>
   );
