@@ -3,7 +3,7 @@
 // To add a content type: add a table in a migration, then add one entry here.
 //
 // Field types: text | textarea | url | image | number | boolean | select | relation | date
-// Field options: required, max (text length, or max value for numbers), min, default,
+// Field options: filter (allow ?field=value on the public API), required, max (text length, or max value for numbers), min, default,
 //                options (select), to + toLabel (relation), pattern, help, list (show in table), hidden (not in form)
 
 const sort = { name: "sort", type: "number", hidden: true };
@@ -31,7 +31,7 @@ export const resources = {
     fields: [
       { name: "title", label: "Title", type: "text", required: true, max: 150, list: true },
       { name: "author", label: "Author", type: "text", max: 100, list: true },
-      { name: "status", label: "Status", type: "select", options: ["want", "reading", "read"], default: "want", list: true },
+      { name: "status", label: "Status", type: "select", options: ["want", "reading", "read"], default: "want", list: true, filter: true },
       { name: "rating", label: "Rating (1-5)", type: "number", min: 1, max: 5 },
       { name: "release_date", label: "Released", type: "date", help: "YYYY, YYYY-MM or YYYY-MM-DD" },
       { name: "url", label: "URL", type: "url" },
@@ -44,8 +44,8 @@ export const resources = {
     label: "Works", table: "works", pk: "id", sortable: true, orderBy: "sort, id", public: true,
     fields: [
       { name: "title", label: "Title", type: "text", required: true, max: 120, list: true },
-      { name: "year", label: "Year", type: "number", min: 1900, max: 2100, list: true },
-      { name: "featured", label: "Featured", type: "boolean", default: false, list: true },
+      { name: "year", label: "Year", type: "number", min: 1900, max: 2100, list: true, filter: true },
+      { name: "featured", label: "Featured", type: "boolean", default: false, list: true, filter: true },
       { name: "summary", label: "Summary", type: "text", max: 300 },
       { name: "cover_url", label: "Cover", type: "image" },
       { name: "project_url", label: "Project link", type: "url" },

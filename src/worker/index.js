@@ -1,6 +1,7 @@
 import { resources } from "./resources.js";
 import { isAdmin } from "./auth.js";
 import * as crud from "./crud.js";
+import { recordUpload, release } from "./media.js";
 
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
 const PUBLIC_CACHE = { "Cache-Control": "public, max-age=30" };
@@ -78,9 +79,13 @@ async function admin(request, env, [name, arg]) {
     const list = Object.entries(resources).map(([key, r]) => ({
       key, label: r.label, pk: r.pk, sortable: r.sortable, fields: r.fields,
     }));
-    return json({ resources: list, uploads: !!env.MEDIA }, 200, noStore);
+    return json({ resources: list, uploads: !!(env.IMAGEKIT_PRIVATE_KEY || env.MEDIA) }, 200, noStore);
   }
   if (name === "upload" && request.method === "POST") return upload(request, env);
+  if (name === "upload" && request.method === "DELETE") { // release an unused upload (replaced or cancelled)
+    const gone = await release(env, [new URL(request.url).searchParams.get("url")]);
+    return json({ released: gone.length > 0 }, 200, noStore);
+  }
 
   const r = resources[name];
   if (!r) return json({ error: "unknown resource" }, 404);
@@ -94,6 +99,11 @@ async function admin(request, env, [name, arg]) {
     if (res.bad) return json({ error: "bad request" }, 400);
     return json(res.row ?? { ok: true }, okStatus, noStore);
   };
+  // After a successful write, delete host files the record no longer uses (only ones we uploaded, and only if unused).
+  const done = async (res, status) => {
+    if (res.dropped?.length) await release(env, res.dropped);
+    return reply(res, status);
+  };
   const body = async () => { try { return await request.json(); } catch { return null; } };
   const m = request.method;
 
@@ -101,27 +111,24 @@ async function admin(request, env, [name, arg]) {
   if (!arg && m === "POST") return reply(await crud.create(env, r, await body()), 201);
   if (arg === "reorder" && m === "POST") return reply(await crud.reorder(env, r, (await body())?.ids));
   if (arg && m === "GET") { const row = await crud.get(env, r, id); return row ? json(row, 200, noStore) : json({ error: "not found" }, 404); }
-  if (arg && m === "PUT") return reply(await crud.update(env, r, id, await body()));
-  if (arg && m === "DELETE") return reply(await crud.remove(env, r, id));
+  if (arg && m === "PUT") return done(await crud.update(env, r, id, await body()));
+  if (arg && m === "DELETE") return done(await crud.remove(env, r, id));
   return json({ error: "method not allowed" }, 405);
 }
 
 /* ---------------- optional image uploads (needs an R2 binding named MEDIA) ---------------- */
 async function upload(request, env) {
-  if (!env.MEDIA) return json({ error: "Uploads are not configured (no R2 binding)" }, 501);
-  
+  if (!env.IMAGEKIT_PRIVATE_KEY && !env.MEDIA) return json({ error: "Uploads are not configured" }, 501);
   const type = (request.headers.get("Content-Type") || "").split(";")[0];
   const ext = IMAGE_TYPES[type];
   if (!ext) return json({ error: "PNG, JPEG, WebP or GIF only" }, 415);
-
   if (Number(request.headers.get("Content-Length") || 0) > MAX_UPLOAD) return json({ error: "Max 5 MB" }, 413);
   const buf = await request.arrayBuffer();
-
   if (!buf.byteLength || buf.byteLength > MAX_UPLOAD) return json({ error: "Max 5 MB" }, 413);
-  const key = `${crypto.randomUUID()}.${ext}`;
+  const name = `${crypto.randomUUID()}.${ext}`;
+  if (env.IMAGEKIT_PRIVATE_KEY) return uploadToImageKit(env, buf, type, name);
 
-  if (env.IMAGEKIT_PRIVATE_KEY) return uploadToImageKit(env, buf, type, key);
-
+  const key = name;
   await env.MEDIA.put(key, buf, { httpMetadata: { contentType: type } });
   return json({ url: `/media/${key}` }, 201);
 }
@@ -142,6 +149,8 @@ async function uploadToImageKit(env, buf, type, name) {
     console.error("ImageKit upload failed", res.status, data.message);
     return json({ error: "The image host rejected the upload" }, 502);
   }
+  if (data.fileId) await recordUpload(env, data.url, data.fileId);
+  else console.error("ImageKit response had no fileId; this file cannot be auto-deleted later");
   return json({ url: data.url }, 201);
 }
 

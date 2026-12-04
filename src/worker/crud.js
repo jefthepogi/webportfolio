@@ -67,9 +67,32 @@ export async function validate(env, r, body, { partial }) {
   return Object.keys(errors).length ? { errors } : { out };
 }
 
-export async function list(env, r, { onlyPublished = false } = {}) {
-  const where = onlyPublished && hasPublished(r) ? " WHERE published = 1" : "";
-  return (await env.DB.prepare(`SELECT * FROM ${r.table}${where} ORDER BY ${r.orderBy}`).all()).results;
+// Turns ?status=reading&year=2024 into { status: "reading", year: 2024 }, only for fields marked `filter: true`.
+export function parseFilters(r, searchParams) {
+  const out = {};
+  for (const f of r.fields) {
+    if (!f.filter || !searchParams.has(f.name)) continue;
+    const raw = searchParams.get(f.name);
+    if (f.type === "boolean") out[f.name] = ["1", "true"].includes(raw) ? 1 : 0;
+    else if (f.type === "number" || f.type === "relation") {
+      const n = Number(raw);
+      if (!Number.isInteger(n)) return { bad: f.name };
+      out[f.name] = n;
+    } else out[f.name] = raw;
+  }
+  return { out };
+}
+
+export async function list(env, r, { onlyPublished = false, filters = {}, limit, offset = 0 } = {}) {
+  const where = [], binds = [];
+  if (onlyPublished && hasPublished(r)) where.push("published = 1");
+  for (const [k, v] of Object.entries(filters)) {
+    if (!r.fields.some((f) => f.name === k && f.filter)) continue;   // column names only ever come from the registry
+    where.push(`${k} = ?`); binds.push(v);
+  }
+  let sql = `SELECT * FROM ${r.table}${where.length ? ` WHERE ${where.join(" AND ")}` : ""} ORDER BY ${r.orderBy}`;
+  if (limit) { sql += " LIMIT ? OFFSET ?"; binds.push(limit, offset); }
+  return (await env.DB.prepare(sql).bind(...binds).all()).results;
 }
 
 export const get = (env, r, id) =>
@@ -91,8 +114,12 @@ export async function create(env, r, body) {
   return { row: await get(env, r, id) };
 }
 
+// Image URLs a record used to have but no longer does (so the host file can be cleaned up).
+const imagesOf = (r, row) => r.fields.filter((f) => f.type === "image" && row?.[f.name]).map((f) => row[f.name]);
+
 export async function update(env, r, id, body) {
-  if (!(await get(env, r, id))) return { notFound: true };
+  const old = await get(env, r, id);
+  if (!old) return { notFound: true };
   const { out, errors } = await validate(env, r, body, { partial: true });
   if (errors) return { errors };
   const keys = Object.keys(out);
@@ -102,17 +129,20 @@ export async function update(env, r, id, body) {
       .bind(...Object.values(out), new Date().toISOString(), id)
       .run();
   }
-  return { row: await get(env, r, id) };
+  const row = await get(env, r, id);
+  const kept = new Set(imagesOf(r, row));
+  return { row, dropped: imagesOf(r, old).filter((u) => !kept.has(u)) };
 }
 
 export async function remove(env, r, id) {
-  if (!(await get(env, r, id))) return { notFound: true };
+  const old = await get(env, r, id);
+  if (!old) return { notFound: true };
   for (const c of r.children ?? []) {
     const { n } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${c.table} WHERE ${c.fk} = ?`).bind(id).first();
     if (n) return { conflict: `This still has ${n} ${c.label}. Remove or move them first.` };
   }
   await env.DB.prepare(`DELETE FROM ${r.table} WHERE ${r.pk} = ?`).bind(id).run();
-  return { ok: true };
+  return { ok: true, dropped: imagesOf(r, old) };
 }
 
 export async function reorder(env, r, ids) {
