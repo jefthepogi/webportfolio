@@ -22,7 +22,6 @@ export const resources = {
       { name: "name", label: "Name", type: "text", required: true, max: 80, list: true },
       { name: "url", label: "URL", type: "url", required: true, help: "https://… or /internal-path", list: true },
       { name: "note", label: "Note", type: "text", max: 200 },
-      { name: "hotkey", label: "Hotkey", type: "text", max: 1, help: "single key, optional" },
       { name: "image_url", label: "Image", type: "image" },
       sort, published,
     ],

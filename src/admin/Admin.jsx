@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "../router.jsx";
 import { api, getToken, setToken } from "./api.js";
-import ResourcePanel from "./ResourcePanel.jsx";
+import ResourcePanel from "./components/ResourcePanel.jsx";
 import "./admin.css";
 
 export default function Admin({ params }) {

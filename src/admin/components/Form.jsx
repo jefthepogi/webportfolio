@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { api } from "../api.js";
+import ImageField from "./ImageField.jsx";
 
 // Builds a form from the field definitions in worker/resources.js.
 export default function Form({ resource, row, lookups, uploads, onSaved, onCancel }) {

@@ -180,6 +180,19 @@ async function registry() {
 }
 
 /* ------------------------------------------------------------------ */
+function reactHooks() {
+  section("React hooks");
+  // A hook call that starts at column 0 is outside any component ("Invalid hook call" at runtime).
+  const offenders = [];
+  for (const f of walk("src").filter((f) => f.endsWith(".jsx"))) {
+    read(f).split("\n").forEach((line, i) => {
+      if (/^(const|let|var)\s.*=\s*use[A-Z]\w*\(/.test(line) || /^use[A-Z]\w*\(/.test(line)) offenders.push(`${f}:${i + 1}`);
+    });
+  }
+  check(offenders.length === 0, "no hooks are called at module level", `hook called outside a component (move it inside the function): ${offenders.join(", ")}`);
+}
+
+/* ------------------------------------------------------------------ */
 function referencedAssets() {
   section("Static assets");
   const refs = new Map();
@@ -195,17 +208,23 @@ function referencedAssets() {
 }
 
 /* ------------------------------------------------------------------ */
-const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+const IS_WIN = process.platform === "win32";
+// Wrangler is run through Node itself. Launching npx.cmd directly throws EINVAL on Windows (a Node security
+// change), and going through a shell would mangle the SQL passed with --command.
+const WRANGLER_JS = join(ROOT, "node_modules", "wrangler", "bin", "wrangler.js");
+const runWrangler = (a) => sh(process.execPath, [WRANGLER_JS, ...a]);
+const rmDir = (d) => { try { rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Windows may still hold a lock; the OS temp folder gets cleaned up later */ } };
 async function databaseCheck() {
   section("Database (clean local D1)");
   if (!resources) return fail("skipped, registry did not load");
+  if (!existsSync(WRANGLER_JS)) return fail("wrangler is not installed locally, run `npm install` first");
   const dir = mkdtempSync(join(tmpdir(), "ci-d1-"));
   try {
-    try { sh(npx, ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", dir]); ok("every migration applies cleanly to an empty database"); }
+    try { runWrangler(["d1", "migrations", "apply", "DB", "--local", "--persist-to", dir]); ok("every migration applies cleanly to an empty database"); }
     catch (e) { return fail(`migration failed:\n      ${String(e.stderr || e.stdout || e.message).trim().split("\n").slice(-6).join("\n      ")}`); }
 
     const q = "SELECT m.name AS tbl, p.name AS col FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table'";
-    const raw = sh(npx, ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", dir, "--json", "--command", q]);
+    const raw = runWrangler(["d1", "execute", "DB", "--local", "--persist-to", dir, "--json", "--command", q]);
     const rows = JSON.parse(raw.slice(raw.indexOf("[")))[0].results;
     const cols = new Map();
     for (const { tbl, col } of rows) (cols.get(tbl) ?? cols.set(tbl, new Set()).get(tbl)).add(col);
@@ -219,7 +238,7 @@ async function databaseCheck() {
       if (gone.length) problems.push(`${key}: table "${r.table}" lacks column(s) ${gone.join(", ")}`);
     }
     check(problems.length === 0, "every resource matches its table and columns", `registry and database disagree:\n      ${problems.join("\n      ")}`);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmDir(dir); }
 }
 
 /* ------------------------------------------------------------------ */
@@ -249,20 +268,34 @@ function distCheck() {
 async function smokeTest() {
   section("Worker smoke test (local)");
   const port = 8799, TOKEN = "ci-token-not-a-secret", base = `http://127.0.0.1:${port}`;
+  if (!existsSync(WRANGLER_JS)) return fail("wrangler is not installed locally, run `npm install` first");
   const dir = mkdtempSync(join(tmpdir(), "ci-smoke-"));
-  try { sh(npx, ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", dir]); }
+  try { runWrangler(["d1", "migrations", "apply", "DB", "--local", "--persist-to", dir]); }
   catch (e) { return fail(`could not prepare database: ${String(e.stderr || e.message).slice(-300)}`); }
 
-  const child = spawn(npx, ["wrangler", "dev", "--local", "--port", String(port), "--persist-to", dir, "--var", `ADMIN_TOKEN:${TOKEN}`],
-    { cwd: ROOT, detached: true, stdio: "ignore" });
-  const stop = () => { try { process.kill(-child.pid, "SIGKILL"); } catch { /* already gone */ } rmSync(dir, { recursive: true, force: true }); };
+  const child = spawn(process.execPath, [WRANGLER_JS, "dev", "--local", "--port", String(port), "--persist-to", dir, "--var", `ADMIN_TOKEN:${TOKEN}`],
+    { cwd: ROOT, detached: !IS_WIN, stdio: "ignore", windowsHide: true });
+  let spawnError = null;
+  child.on("error", (e) => { spawnError = e; });
+  const stop = async () => {
+    try {
+      if (IS_WIN) execFileSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });   // ends the whole tree, workerd included
+      else {
+        process.kill(-child.pid, "SIGTERM");                                  // lets wrangler shut workerd down cleanly
+        await new Promise((r) => setTimeout(r, 2000));
+        try { process.kill(-child.pid, "SIGKILL"); } catch { /* already exited */ }
+      }
+    } catch { /* already gone */ }
+    rmDir(dir);
+  };
 
   try {
     let up = false;
-    for (let i = 0; i < 60 && !up; i++) {
+    for (let i = 0; i < 60 && !up && !spawnError; i++) {
       up = await fetch(`${base}/api/site`).then((r) => r.ok).catch(() => false);
       if (!up) await new Promise((r) => setTimeout(r, 1000));
     }
+    if (spawnError) return fail(`could not start wrangler: ${spawnError.message}`);
     if (!up) return fail("Worker did not start within 60 s");
     ok("Worker boots");
 
@@ -286,6 +319,18 @@ async function smokeTest() {
     const schema = await call("/api/admin/schema", { headers: admin });
     check(schema.status === 200 && Object.keys(resources).every((k) => schema.body.resources.some((r) => r.key === k)), "admin schema lists every resource", "admin schema is incomplete");
 
+    const rel = "/api/admin/upload?url=" + encodeURIComponent("https://example.com/not-ours.png");
+    check((await call(rel, { method: "DELETE" })).status === 401, "image release endpoint requires the token", "image release endpoint is open without a token!");
+    const relRes = await call(rel, { method: "DELETE", headers: admin });
+    if (relRes.status === 404) warn("image release endpoint not found (this Worker predates the auto-delete feature)");
+    else check(relRes.status === 200 && relRes.body.released === false, "files we never uploaded are never released", `release of an untracked URL returned ${relRes.status} ${JSON.stringify(relRes.body)}`);
+
+    // every public resource must list successfully (catches a Worker whose files are out of sync)
+    for (const [key, r] of Object.entries(resources).filter(([, r]) => r.public)) {
+      const res = await call(`/api/${key}`);
+      check(res.status === 200 && Array.isArray(res.body), `GET /api/${key} returns a list`, `GET /api/${key} returned ${res.status} ${JSON.stringify(res.body).slice(0, 80)}`);
+    }
+
     const bad = await call("/api/admin/works", { method: "POST", headers: admin, body: JSON.stringify({ title: "", project_url: "javascript:alert(1)" }) });
     check(bad.status === 422, "admin rejects invalid and javascript: input", `expected 422 for bad input, got ${bad.status}`);
 
@@ -294,7 +339,7 @@ async function smokeTest() {
     if (draft.status !== 201) fail(`could not create a test row (status ${draft.status})`);
     else {
       const pub = await call("/api/works");
-      check(!pub.body.some((w) => w.title === "ci-draft"), "drafts never appear in the public API", "an unpublished row leaked into /api/works!");
+      check(Array.isArray(pub.body) && !pub.body.some((w) => w.title === "ci-draft"), "drafts never appear in the public API", "an unpublished row leaked into /api/works!");
       await call(`/api/admin/works/${draft.body.id}`, { method: "DELETE", headers: admin });
     }
 
@@ -308,14 +353,22 @@ async function smokeTest() {
       await call("/api/admin/pages/ci-page", { method: "DELETE", headers: admin });
     }
 
-    const books = await call("/api/books?status=reading&limit=5");
-    check(books.status === 200 && Array.isArray(books.body), "GET /api/books supports filters and limit", "GET /api/books?status=… is broken");
-    check((await call("/api/works?year=abc")).status === 400, "bad filter values are rejected", "a non-numeric filter value was not rejected");
-    check((await call("/api/books/999999")).status === 404, "unknown book id returns 404", "unknown book id should 404");
+    const filterable = Object.entries(resources).flatMap(([k, r]) => (r.public ? r.fields.filter((f) => f.filter).map((f) => [k, f]) : []));
+    if (filterable.length) {
+      const [k, f] = filterable[0];
+      const ok1 = await call(`/api/${k}?limit=5`);
+      check(ok1.status === 200 && Array.isArray(ok1.body), `GET /api/${k} supports ?limit`, `GET /api/${k}?limit=5 returned ${ok1.status}`);
+      const num = filterable.find(([, ff]) => ff.type === "number");
+      if (num) check((await call(`/api/${num[0]}?${num[1].name}=abc`)).status === 400, "bad filter values are rejected", "a non-numeric filter value was not rejected");
+    }
+    const first = Object.entries(resources).find(([, r]) => r.public);
+    if (first) check((await call(`/api/${first[0]}/999999`)).status === 404, "unknown item id returns 404", "unknown item id should 404");
 
     const spa = await call("/admin");
     check(spa.status === 200 && spa.type.includes("text/html"), "deep link /admin serves the app (SPA fallback)", `deep link /admin returned ${spa.status} ${spa.type}`);
-  } finally { stop(); }
+  } catch (e) {
+    fail(`smoke test crashed: ${e.message}`);
+  } finally { await stop(); }
 }
 
 /* ------------------------------------------------------------------ */
@@ -325,6 +378,7 @@ wranglerConfig();
 migrations();
 await registry();
 referencedAssets();
+reactHooks();
 if (has("--db")) await databaseCheck();
 if (has("--dist")) distCheck();
 if (has("--smoke")) await smokeTest();

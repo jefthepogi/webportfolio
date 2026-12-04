@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import Form from "./Form.jsx";
 
 // A generic table + editor for any resource in worker/resources.js.
